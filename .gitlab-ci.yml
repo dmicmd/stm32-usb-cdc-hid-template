@@ -1,0 +1,44 @@
+stages:
+  - test
+  - build
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
+unit-tests:
+  stage: test
+  image: 192.168.56.240:5050/infra/docker-images/arm-none-eabi-toolchain:latest
+  tags: ["docker"]
+  script:
+    - make test
+
+build:stm32f103:
+  stage: build
+  image: 192.168.56.240:5050/infra/docker-images/arm-none-eabi-toolchain:latest
+  tags: ["docker"]
+  script:
+    - make -C libopencm3
+    - make DEVICE=stm32f103c8t6
+  artifacts:
+    paths:
+      - stm32_usb_cdc_hid_template.elf
+      - stm32_usb_cdc_hid_template.bin
+      - stm32_usb_cdc_hid_template.hex
+
+build:stm32f401:
+  stage: build
+  image: 192.168.56.240:5050/infra/docker-images/arm-none-eabi-toolchain:latest
+  tags: ["docker"]
+  script:
+    - make -C libopencm3
+    - make clean
+    - make DEVICE=stm32f401ccu6
+
+build:stm32f411:
+  stage: build
+  image: 192.168.56.240:5050/infra/docker-images/arm-none-eabi-toolchain:latest
+  tags: ["docker"]
+  script:
+    - make -C libopencm3
+    - make clean
+    - make DEVICE=stm32f411ceu6
